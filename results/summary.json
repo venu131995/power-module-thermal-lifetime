@@ -1,0 +1,173 @@
+{
+  "data": {
+    "source": "MeteoSwiss SwissMetNet BUS (Buchs/Aarau), 10-min global radiation and air temperature",
+    "years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "intervals": 315648,
+    "gaps_filled": 185
+  },
+  "inverter": {
+    "s_rated_kva": 400.0,
+    "v_ll": 400.0,
+    "v_dc": 750.0,
+    "f_sw": 4000.0,
+    "n_par": 10,
+    "modulation_index": 0.8709296863229079,
+    "i_peak_per_die_rated": 81.64965809277261,
+    "igbt_loss_per_die_rated_w": 62.558634032359286,
+    "diode_loss_per_die_rated_w": 16.13158965932924,
+    "efficiency_rated": 0.9881964664462467
+  },
+  "verification": {
+    "exact_single_layer": {
+      "theta_mean_exact": 33.02522455852502,
+      "rel_err": {
+        "1": 0.0009063889203037552,
+        "2": 0.0002528890058312105,
+        "4": 6.980662333866634e-05,
+        "8": 1.9098527346629647e-05
+      },
+      "order": 1.856285925072929,
+      "top_profile_max_rel_err_refine4": 0.0003441490187495121
+    },
+    "one_d_series": {
+      "fv": 3.8973036682950615,
+      "exact": 3.897303668303981,
+      "rel_err": 2.2886417223218554e-12
+    },
+    "module_rth_mesh": {
+      "0.5": 0.45453561288463634,
+      "1": 0.4542294607342567,
+      "2": 0.4541353449887918
+    },
+    "zth_energy_balance_max_rel": 1.747187425932016e-11,
+    "zth_local_residual_max_rel": 1.472631667082146e-12,
+    "zth_final_over_rth": 1.0000000000002351,
+    "zth_step_convergence": {
+      "1.08": 0.0020200846559588364,
+      "1.04": 0.0009128700465141232,
+      "1.02": 0.0003121554103944743
+    },
+    "foster": {
+      "R": [
+        0.005348593983577042,
+        0.020552962272587617,
+        0.04894487119174627,
+        0.05817911201054959,
+        0.32120392127579617
+      ],
+      "tau": [
+        3.753948795586219e-05,
+        0.0007646076674952203,
+        0.01633884794816509,
+        0.13912780770186212,
+        3.0496008977982174
+      ],
+      "max_fit_err_rel": 0.001996313364748645
+    },
+    "ripple_50Hz": {
+      "ripple_foster_K": 7.291665009659148,
+      "ripple_fv_K": 7.345065479345241,
+      "mean_rise_foster_K": 28.453638352363896,
+      "mean_rise_fv_K": 28.44910360942043,
+      "fv_energy_balance_max_rel": 1.73339507963166e-12
+    }
+  },
+  "base_design": {
+    "rth_j_coolant": 0.4542294607342567,
+    "layer_breakdown": {
+      "die": 0.00810810810810808,
+      "die solder": 0.014035087719298511,
+      "DBC Cu top": 0.006872657508620539,
+      "ceramic AlN": 0.027457769505931373,
+      "DBC Cu bottom": 0.004975053741780311,
+      "system solder": 0.015826314556776133,
+      "baseplate": 0.02725254780993025,
+      "grease": 0.055222957173648446,
+      "coolant film (1/h)": 0.29447896461016304
+    },
+    "energy_mwh_per_year": 596.2648808872979,
+    "full_load_hours": 1490.6622022182448,
+    "clipping_share_of_time": 0.012482258718572586,
+    "tj_max": 69.3591823274986,
+    "tj_peak_max": 73.84963254336486,
+    "tj_mean_operating": 16.963395763099538,
+    "coolant_loop_balance_max_rel": 7.705274845291796e-16,
+    "life_years": {
+      "lesit": 261260.16290540269,
+      "bayerer": 8022.926198143002,
+      "bayerer_ton_extrapolated": 107.70024352011347,
+      "ripple_50Hz_lesit": 1082.2191463794584
+    },
+    "damage_per_year": {
+      "lesit": [
+        3.937040839068539e-06,
+        3.1359982399268186e-06,
+        4.8029222703970025e-06,
+        3.984534136549977e-06,
+        3.162075118337092e-06,
+        3.943043185728369e-06
+      ],
+      "bayerer": [
+        0.000129942351023672,
+        0.00012027224331216926,
+        0.0001413975321016883,
+        0.00012267902150341276,
+        0.00010624917447466981,
+        0.0001273164884059518
+      ],
+      "bayerer_ext": [
+        0.00973174325881435,
+        0.008399337240133111,
+        0.010351387120607578,
+        0.009236732504079267,
+        0.008483098332257353,
+        0.009507881984689005
+      ],
+      "ripple": [
+        0.0009938663883152865,
+        0.000750201718529418,
+        0.0012150883780834936,
+        0.0009194351416678226,
+        0.0006850037225491431,
+        0.0009805682521668948
+      ]
+    }
+  },
+  "design_min_dies_per_switch": {
+    "A: Tj limit + daily/cloud cycles (LESIT, Bayerer)": {
+      "Al2O3, grease, h=5000": 5,
+      "Si3N4, grease, h=5000": 5,
+      "AlN, grease, h=2500": 6,
+      "AlN, grease, h=5000 (base)": 5,
+      "AlN, grease, h=10000": 4,
+      "AlN, grease, h=20000": 4,
+      "AlN, pin-fin baseplate, h=15000": 3
+    },
+    "B: A + Bayerer with hour-long heating extrapolated": {
+      "Al2O3, grease, h=5000": 8,
+      "Si3N4, grease, h=5000": 7,
+      "AlN, grease, h=2500": 10,
+      "AlN, grease, h=5000 (base)": 7,
+      "AlN, grease, h=10000": 6,
+      "AlN, grease, h=20000": 5,
+      "AlN, pin-fin baseplate, h=15000": 5
+    },
+    "C: B + 50 Hz ripple (LESIT extrapolated to small dT)": {
+      "Al2O3, grease, h=5000": 10,
+      "Si3N4, grease, h=5000": 8,
+      "AlN, grease, h=2500": 10,
+      "AlN, grease, h=5000 (base)": 8,
+      "AlN, grease, h=10000": 7,
+      "AlN, grease, h=20000": 7,
+      "AlN, pin-fin baseplate, h=15000": 6
+    }
+  },
+  "runtime_s": 200.1
+}
