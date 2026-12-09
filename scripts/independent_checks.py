@@ -6,6 +6,9 @@
 3. Lifetime models: hand evaluation of LESIT and Bayerer.
 4. Rainflow: four-point method implemented separately, against the three-point ASTM implementation.
 5. Hottest instant of the mission: quasi-steady estimate Tj = T_coolant + Rth P, against the pipeline.
+6. Mission statistics quoted in the README text (cloud swings, winter load, the most damaging cycles).
+
+Writes results/independent_checks.json.
 """
 import json
 import math
@@ -83,6 +86,8 @@ extrap = vals[2] - (vals[1] - vals[2]) / (2 ** p - 1)
 axi = S['verification']['module_rth_mesh']['2']
 print(f'   observed order {p:.2f}; extrapolated 3-D {extrap:.5f} K/W; axisymmetric {axi:.5f} K/W '
       f'({100 * (axi - extrap) / extrap:+.2f} %)')
+OUT = dict(rth_3d_square_die=dict(dx_mm=[1.0, 0.5, 0.25], rth=vals, observed_order=p, extrapolated=extrap,
+                                  axisymmetric_finest=axi, rel_diff_axi_vs_3d=(axi - extrap) / extrap))
 
 sys.path.insert(0, str(ROOT / 'src'))
 from pmod.lifetime import nf_bayerer, nf_lesit, rainflow     # noqa: E402
@@ -107,6 +112,7 @@ p_rec = (c.e_rec * isw / c.i_ref * inv.v_dc / c.v_ref).sum() / 2 / t[-1]
 pt, pd_ = average_losses(inv, ipk)
 print(f'   IGBT : PWM {p_cond_t + p_sw_t:.3f} W, formula {pt:.3f} W')
 print(f'   diode: PWM {p_cond_d + p_rec:.3f} W, formula {pd_:.3f} W')
+OUT['pwm_losses_w'] = dict(igbt_pwm=p_cond_t + p_sw_t, igbt_formula=pt, diode_pwm=p_cond_d + p_rec, diode_formula=pd_)
 
 # ------------------------------------------------------------------ 3. lifetime by hand
 print('3. lifetime models by hand')
@@ -156,3 +162,41 @@ tj = tc + S['base_design']['rth_j_coolant'] * pt_all
 k = int(tj.argmax())
 print(f'   quasi-steady {tj.max():.3f} C at {met.time[k]} (air {met.tamb.values[k]:.1f} C); '
       f'pipeline {S["base_design"]["tj_max"]:.3f} C')
+OUT['hottest_instant'] = dict(quasi_steady_c=float(tj.max()), pipeline_c=S['base_design']['tj_max'],
+                              time_utc=str(met.time[k]), air_c=float(met.tamb.values[k]))
+
+# ------------------------------------------------------------------ 6. mission statistics in the README text
+print('6. mission statistics, base design (pipeline junction temperature)')
+sys.path.insert(0, str(ROOT / 'scripts'))
+import run_analysis as ra                                    # noqa: E402
+from pmod import stack                                       # noqa: E402
+from pmod.foster import fit_foster, zth_curve                # noqa: E402
+from pmod.fv import AxiFV                                    # noqa: E402
+from pmod.lifetime import nf_lesit as lesit                  # noqa: E402
+
+base = AxiFV(stack.base_module())
+tz, zz, _ = zth_curve(base)
+Rf, tauf, _ = fit_foster(tz, zz, ra.N_FOSTER, rth=base.rth())
+case = ra.run_case(Rf, tauf, inv, pl, met, p, ra.ripple_table_for(Rf, tauf, inv))
+tjm = case['tj']
+swing = float(np.abs(np.diff(tjm)).max())
+win = np.isin(met.time.dt.month.values, [12, 1, 2])
+winter_share = float(((p > 0.4 * inv.s_rated) & win).sum() / ((p > 0) & win).sum())
+sel = met.time.dt.year.values == 2023
+secs = met.time.values.astype('datetime64[s]').astype(float)
+rf = rainflow(tjm[sel], secs[sel])
+big = rf['range'] > 0.5
+r, cnt, mn = rf['range'][big], rf['count'][big], rf['min'][big]
+dmg = cnt / lesit(r, rf['mean'][big])
+g45 = r > 45
+OUT['mission_stats'] = dict(
+    max_10min_swing_K=swing,
+    winter_share_of_operating_time_above_40pct=winter_share,
+    cycles_2023_above_45K=float(cnt[g45].sum()),
+    lesit_damage_share_2023_above_45K=float(dmg[g45].sum() / dmg.sum()),
+    mean_min_tj_cycles_above_45K_c=float(np.average(mn[g45], weights=cnt[g45])),
+    mean_min_tj_cycles_above_5K_c=float(np.average(mn[r > 5], weights=cnt[r > 5])))
+for key, v in OUT['mission_stats'].items():
+    print(f'   {key}: {v:.4g}')
+
+(ROOT / 'results' / 'independent_checks.json').write_text(json.dumps(OUT, indent=2, default=float))

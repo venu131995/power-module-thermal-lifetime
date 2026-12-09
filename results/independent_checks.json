@@ -1,0 +1,38 @@
+{
+  "rth_3d_square_die": {
+    "dx_mm": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "rth": [
+      0.4556824274599063,
+      0.4539276748734215,
+      0.4533655173443371
+    ],
+    "observed_order": 1.6422212627362964,
+    "extrapolated": 0.453100531265831,
+    "axisymmetric_finest": 0.4541353449887918,
+    "rel_diff_axi_vs_3d": 0.002283850164708166
+  },
+  "pwm_losses_w": {
+    "igbt_pwm": 62.56285425063302,
+    "igbt_formula": 62.558634032359286,
+    "diode_pwm": 16.12943042770248,
+    "diode_formula": 16.13158965932924
+  },
+  "hottest_instant": {
+    "quasi_steady_c": 69.3591823274986,
+    "pipeline_c": 69.3591823274986,
+    "time_utc": "2022-06-19 11:40:00+00:00",
+    "air_c": 34.0
+  },
+  "mission_stats": {
+    "max_10min_swing_K": 32.87898127832847,
+    "winter_share_of_operating_time_above_40pct": 0.04489712494890312,
+    "cycles_2023_above_45K": 78.0,
+    "lesit_damage_share_2023_above_45K": 0.6820989450057662,
+    "mean_min_tj_cycles_above_45K_c": 11.230196085592471,
+    "mean_min_tj_cycles_above_5K_c": 23.351745152479506
+  }
+}

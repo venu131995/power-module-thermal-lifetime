@@ -62,7 +62,7 @@ Miner's rule with:
 | Disc source on a convectively cooled cylinder vs my exact Bessel-series solution (derived for this project) | relative error 9.1e-4, 2.5e-4, 7.0e-5, 1.9e-5 on 4 meshes: **order 1.86**; whole surface profile within 3.4e-4 |
 | Uniform 1-D stack of three layers vs series resistance | 2.3e-12 |
 | Module Rth on 3 meshes | 0.45454 / 0.45423 / 0.45414 K/W |
-| Independent 3-D solver, real square die, 1 / 0.5 / 0.25 mm grids | 0.45568 / 0.45393 / 0.45337 K/W, extrapolated about 0.453 K/W: the disc approximation is within 0.2 % |
+| Independent 3-D solver, real square die, 1 / 0.5 / 0.25 mm grids | 0.45568 / 0.45393 / 0.45337 K/W, extrapolated 0.4531 K/W: the disc approximation (0.45414 K/W) is 0.23 % higher |
 | Transient energy balance (stored = generated - convected), every step | 1.7e-11 globally, 1.5e-12 per cell |
 | Zth time-step convergence (step growth 1.08 / 1.04 / 1.02 vs 1.01) | 2.0e-3 / 9.1e-4 / 3.1e-4 |
 | 5-term Foster fit of Zth (1 us to 200 s) | max error 0.2 % of Rth; Zth(200 s) = Rth to 2e-13 |
@@ -74,7 +74,8 @@ Miner's rule with:
 
 The model is pure conduction in solids. The coolant is represented by h and a lumped loop energy balance, so
 there is no flow field and no momentum balance; the energy balance is checked globally and cell by cell
-(above). 14 automated tests in `tests/`; the independent checks are in `scripts/independent_checks.py`.
+(above). 14 automated tests in `tests/`; the independent checks are in `scripts/independent_checks.py`
+(output, including the mission statistics quoted below, in `results/independent_checks.json`).
 
 ![verification](figures/fig1_verification.png)
 
@@ -152,7 +153,7 @@ reaches into the die and the top copper (`figures/heat_spreading.mp4`).
 * **Representative chip and module data**, not a specific product; linear, temperature-independent properties
   and losses evaluated at 125 degC, which is conservative for most of the mission.
 * **One die**, with no thermal coupling to its neighbours or to the diode, and an axisymmetric equivalent of the
-  square die (checked in 3-D to 0.2 %).
+  square die (checked in 3-D: 0.23 %).
 * **Ten-minute weather data** smooths out cloud edges that act within seconds, so the number of medium cycles
   is underestimated.
 * **Horizontal irradiance** is used as the plane-of-array value, with no soiling, cable or mismatch losses (yield
@@ -175,7 +176,7 @@ reaches into the die and the top copper (`figures/heat_spreading.mp4`).
 | `src/pmod/mission.py` | MeteoSwiss data, PV output, coolant loop |
 | `src/pmod/lifetime.py` | rainflow counting, LESIT, Bayerer, Miner's rule |
 | `scripts/run_analysis.py` | all results, figures, `results/summary.json`, `results/design_study.csv` |
-| `scripts/independent_checks.py` | 3-D square-die solver, switch-by-switch PWM, hand calculations, second rainflow |
+| `scripts/independent_checks.py` | 3-D square-die solver, switch-by-switch PWM, hand calculations, second rainflow, mission statistics; `results/independent_checks.json` |
 | `scripts/make_movie.py` | heat-spreading animation |
 
 ## Run
@@ -184,7 +185,7 @@ reaches into the die and the top copper (`figures/heat_spreading.mp4`).
 pip install -r requirements.txt
 bash scripts/fetch_data.sh                 # MeteoSwiss 10-min data, about 40 MB
 python scripts/run_analysis.py             # about 3.5 min
-python scripts/independent_checks.py       # about 1.5 min
+python scripts/independent_checks.py       # about 3 min of CPU time
 python scripts/make_movie.py
 python -m pytest -q tests                  # 14 tests
 ```
